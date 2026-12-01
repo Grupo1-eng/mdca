@@ -144,3 +144,9 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+# ---------------------------------------------------------------------------
+# Exceções: arquivos pequenos que o app importa precisam ser binários comuns,
+# senão quem clona sem git-lfs recebe só o ponteiro e a imagem quebra.
+# ---------------------------------------------------------------------------
+src/imports/logo-mdca.png -filter -diff -merge

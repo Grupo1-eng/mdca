@@ -23,6 +23,18 @@ Uma entrada por mudança relevante, **a mais recente no topo**, no formato:
 
 ---
 
+## 2026-12-01 — Logo do MDCA volta a aparecer no login e nos cabeçalhos
+
+**Tipo:** correção · **Grupo:** ambos · **PR:** a abrir (branch `feature/financeiro-logo-mdca`)
+
+**O que mudou:** a logo passa a ser `frontend/SistemaFinanceiro/src/imports/logo-mdca.png` (o círculo central da logo original, sem o anel branco, para ficar legível em 24–32px), usada no login (`AuthScreens.tsx`), na barra do Financeiro (`NavBar.tsx`) e no cabeçalho da Gestão (`GestaoModule.tsx`). O antigo `coisaaa.png` foi removido. O `.gitattributes` do frontend ganhou uma exceção para a logo não passar pelo LFS.
+
+**Por quê:** `coisaaa.png` estava no repositório como ponteiro do Git LFS (texto), não como imagem; sem `git-lfs` instalado, as três telas mostravam a imagem quebrada. Decisão em [`decisoes.md`](decisoes.md).
+
+**Pendências:** nenhuma.
+
+---
+
 ## 2026-12-01 — Agenda restrita e situação do educando protegida
 
 **Tipo:** correção · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-restricoes-perfis`)

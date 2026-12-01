@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import mdcaLogo from '@/imports/coisaaa.png';
+import mdcaLogo from '@/imports/logo-mdca.png';
 import { useAuth } from "@/context/AuthContext";
 
 function BussolaLogo({ size = 28, light = false }: { size?: number; light?: boolean }) {

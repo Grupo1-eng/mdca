@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "react"
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom"
-import mdcaLogo from "@/imports/coisaaa.png"
+import mdcaLogo from "@/imports/logo-mdca.png"
 import { useAuth } from "@/context/AuthContext"
 import GestaoDashboard from "@/components/GestaoDashboard"
 import AgendaPage from "@/modules/gestao/agenda/AgendaPage"
