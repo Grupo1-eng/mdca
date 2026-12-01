@@ -3,8 +3,7 @@ import { educandosSeed } from "./data/mock"
 import {
   cpfIncompleto,
   formatarCpf,
-  formatarTelefone,
-  problemaTelefone,
+  limitarTelefone,
   alternarSituacaoEmMemoria,
   duplicidadeDe,
   educandoVazio,
@@ -158,24 +157,18 @@ describe("CPF", () => {
   })
 })
 
-describe("telefone no formato (51) 9XXXXXXXX", () => {
-  it("aceita só números, no máximo 11, com máscara", () => {
-    expect(formatarTelefone("")).toBe("")
-    expect(formatarTelefone("5")).toBe("(5")
-    expect(formatarTelefone("51")).toBe("(51")
-    expect(formatarTelefone("519")).toBe("(51) 9")
-    expect(formatarTelefone("51912345678")).toBe("(51) 912345678")
-    expect(formatarTelefone("(51) 91234-5678999abc")).toBe("(51) 912345678")
-    expect(formatarTelefone("5551144124141412441414515")).toBe("(55) 511441241")
+describe("telefone: campo livre com no máximo 12 números", () => {
+  it("aceita DDD de 2 ou 3 dígitos + 9 dígitos, do jeito que a pessoa digitar", () => {
+    expect(limitarTelefone("")).toBe("")
+    expect(limitarTelefone("51999991010")).toBe("51999991010")
+    expect(limitarTelefone("(051) 99999-1010")).toBe("(051) 99999-1010")
+    expect(limitarTelefone("(51) 99999-1010")).toBe("(51) 99999-1010")
   })
 
-  it("vazio é permitido; preenchido precisa de DDD + 9 dígitos começando por 9", () => {
-    expect(problemaTelefone("")).toBeNull()
-    expect(problemaTelefone("(51) 912345678")).toBeNull()
-    expect(problemaTelefone("(51) 99999-1010")).toBeNull()
-    expect(problemaTelefone("(51) 91234567")).not.toBeNull()
-    expect(problemaTelefone("(51) 812345678")).not.toBeNull()
-    expect(problemaTelefone("5551144124141412441414515")).not.toBeNull()
+  it("não deixa passar de 12 números e descarta letras", () => {
+    expect(limitarTelefone("0519999910109999")).toBe("051999991010")
+    expect(limitarTelefone("5551144124141412441414515")).toBe("555114412414")
+    expect(limitarTelefone("(51) abc 9999")).toBe("(51)  9999")
   })
 })
 

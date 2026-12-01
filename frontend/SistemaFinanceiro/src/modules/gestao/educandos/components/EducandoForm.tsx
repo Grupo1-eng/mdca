@@ -14,10 +14,9 @@ import {
   educandoVazio,
   responsavelVazio,
   formatarCpf,
-  formatarTelefone,
+  limitarTelefone,
   confereFaixaEtaria,
   problemaFaixaEtaria,
-  problemaTelefone,
 } from "../model"
 import type { Educando, Responsavel } from "../types"
 import {
@@ -206,16 +205,9 @@ export default function EducandoForm({
       ? problemaFaixaEtaria(form.nascimento)
       : null
 
-  const erroTelefone = leitura ? null : problemaTelefone(form.telefone)
-  const erroTelefoneResponsavel = (telefone: string) =>
-    leitura ? null : problemaTelefone(telefone)
-  const telefoneInvalido =
-    !!erroTelefone ||
-    form.responsaveis.some((r) => !!erroTelefoneResponsavel(r.telefone))
-
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    if (leitura || duplicidade || erroIdade || telefoneInvalido) return
+    if (leitura || duplicidade || erroIdade) return
 
     let salvo: Educando | undefined
     const ok = await salvar(async () => {
@@ -314,11 +306,9 @@ export default function EducandoForm({
         <TextInput
           label="Telefone de contato"
           value={form.telefone}
-          onChange={(value) => set("telefone", formatarTelefone(value))}
+          onChange={(value) => set("telefone", limitarTelefone(value))}
           disabled={leitura}
           type="tel"
-          placeholder="(51) 9XXXXXXXX"
-          error={erroTelefone ?? undefined}
         />
       </Section>
 
@@ -441,18 +431,12 @@ export default function EducandoForm({
                     campo === "cpf"
                       ? formatarCpf(value)
                       : campo === "telefone"
-                        ? formatarTelefone(value)
+                        ? limitarTelefone(value)
                         : value,
                   )
                 }
                 disabled={leitura}
                 type={campo === "telefone" ? "tel" : undefined}
-                placeholder={campo === "telefone" ? "(51) 9XXXXXXXX" : undefined}
-                error={
-                  campo === "telefone"
-                    ? (erroTelefoneResponsavel(responsavel.telefone) ?? undefined)
-                    : undefined
-                }
                 full={campo === "escolaridade"}
               />
             ))}

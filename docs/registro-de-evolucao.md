@@ -23,15 +23,15 @@ Uma entrada por mudança relevante, **a mais recente no topo**, no formato:
 
 ---
 
-## 2026-12-01 — Telefone no formato (51) 9XXXXXXXX
+## 2026-12-01 — Telefone com no máximo 12 números
 
-**Tipo:** correção · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-telefone-formato`)
+**Tipo:** correção · **Grupo:** gestão · **PR:** #48 (branch `feature/gestao-telefone-formato`), ajustado depois direto na `main` a pedido do usuário
 
-**O que mudou:** o telefone do educando e o de cada responsável aceitam só números, no máximo 11, com a máscara `(51) 9XXXXXXXX` aplicada enquanto se digita (`formatarTelefone` em `gestao/educandos/model.ts`). Preenchido, precisa de DDD + 9 dígitos começando por 9 (`problemaTelefone`); senão o formulário mostra o erro e não salva. Vazio continua permitido.
+**O que mudou:** o telefone do educando e o de cada responsável continuam livres, mas aceitam no máximo 12 números: DDD de 2 ou 3 dígitos (51 ou 051) + celular de 9 (`limitarTelefone` em `gestao/educandos/model.ts`). Também aceita parênteses, espaço e hífen; letras são descartadas. Sem máscara obrigatória e sem bloqueio ao salvar (a primeira versão, do #48, impunha `(51) 9XXXXXXXX`).
 
 **Por quê:** o campo aceitava texto sem limite (havia no banco um telefone com 25 dígitos).
 
-**Pendências:** o backend ainda não confere o formato; o telefone do cadastro do Financeiro (`Cadastros.tsx`) não foi mexido.
+**Pendências:** o backend não limita o telefone; o telefone do cadastro do Financeiro (`Cadastros.tsx`) não foi mexido.
 
 ---
 
