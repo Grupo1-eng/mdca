@@ -43,3 +43,10 @@ export const PERFIS_EXPORTAM_RELATORIOS: Perfil[] = [
   PERFIS.COORDENACAO,
   PERFIS.ADMINISTRATIVO,
 ];
+
+// Usam a agenda da equipe (GET/POST/PUT/PATCH /api/compromissos): só
+// coordenação e administrativo. Decisão do usuário, 2026-12-01.
+export const PERFIS_AGENDA: Perfil[] = [
+  PERFIS.COORDENACAO,
+  PERFIS.ADMINISTRATIVO,
+];

@@ -23,6 +23,18 @@ Uma entrada por mudança relevante, **a mais recente no topo**, no formato:
 
 ---
 
+## 2026-12-01 — Agenda restrita e situação do educando protegida
+
+**Tipo:** correção · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-restricoes-perfis`)
+
+**O que mudou:** `/api/compromissos` passa a exigir coordenação ou administrativo (`PERFIS_AGENDA`); na tela, o menu Agenda, a rota `/gestao/agenda`, o cartão "Compromissos agendados" e o bloco "Próximos compromissos" só aparecem para esses perfis. `situacaoAtual` enviado no POST/PUT de educando é ignorado: só inativar/reativar (coordenação) mudam a situação. Testes em `gestao/restricoes-perfis.integration.spec.ts` (8 perfis na agenda; PUT com `situacaoAtual`).
+
+**Por quê:** a agenda não tinha restrição de perfil e um técnico inativava educando pela API (revisão de 28/11). Decisão em [`decisoes.md`](decisoes.md).
+
+**Pendências:** `GET /api/usuarios` segue aberto a qualquer perfil logado: a rota é compartilhada e um teste do Financeiro (`shared/usuarios/usuarios.integration.spec.ts`, "lista só os usuários da organização do token") usa o administrativo para listar; fica para combinar com o grupo.
+
+---
+
 ## 2026-12-01 — Telefone com no máximo 12 números
 
 **Tipo:** correção · **Grupo:** gestão · **PR:** #48 (branch `feature/gestao-telefone-formato`), ajustado depois direto na `main` a pedido do usuário

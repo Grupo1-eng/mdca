@@ -111,3 +111,11 @@ Registro de decisões permanentes do projeto, com data, contexto, decisão e con
 
 **Consequência:** a lista mostra o vínculo atual; quem entrou e saiu da iniciativa sem nenhuma chamada no período não aparece.
 
+## 2026-12-01 — Agenda só para coordenação e administrativo; situação do educando só por inativar/reativar
+
+**Contexto:** `/api/compromissos` não tinha restrição de perfil: qualquer pessoa logada, inclusive os perfis do Financeiro, criava, editava e cancelava compromissos. E um técnico conseguia inativar um educando mandando `situacaoAtual` no `PUT /api/educandos/:id`, embora a tela só deixe a coordenação.
+
+**Decisão:** a agenda (`/api/compromissos`, menu Agenda e bloco "Próximos compromissos") é só de coordenação e administrativo (`PERFIS_AGENDA` em `backend/src/modules/gestao/perfis-gestao.ts` e `frontend/.../gestao/agenda/permissoes.ts`). A situação do educando só muda por `PATCH /api/educandos/:id/inativar` e `/reativar` (só coordenação); `situacaoAtual` no POST/PUT é ignorado.
+
+**Consequência:** técnicos, educador e perfis do Financeiro recebem 403 na agenda e não veem o menu. Para mudar quem usa a agenda, alterar as duas listas.
+

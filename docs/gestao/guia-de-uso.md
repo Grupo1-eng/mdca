@@ -15,7 +15,7 @@ Se aparecer "Erro interno ao acessar o banco" logo na primeira tela, espere algu
 - **Dashboard:** visão geral, painel de indicadores e listas do dia a dia.
 - **Educandos:** lista, cadastro e ficha de cada criança ou adolescente.
 - **Atividades e Frequência:** atividades, encontros e chamada.
-- **Agenda:** compromissos da equipe (dia, semana e mês).
+- **Agenda:** compromissos da equipe (dia, semana e mês). Só a coordenação e o administrativo veem este menu.
 - **Projetos, Serviços e Programas:** iniciativas da MDCA.
 - **Usuários:** contas de acesso (só a coordenação vê este menu).
 
@@ -54,7 +54,7 @@ Vê e faz tudo na Gestão.
 - Exporta o painel de indicadores (CSV e PDF) e a lista de presença de cada atividade (CSV), como descrito em Coordenação › Prestação de contas.
 - Não vê a ficha cadastral, os atendimentos nem os encaminhamentos. Esse acesso fica para a próxima etapa do sistema, como a MDCA pediu.
 
-## Agenda (todos)
+## Agenda (coordenação e administrativo)
 
 Agenda › **Novo compromisso**. Mude a situação para **Realizado** ou **Cancelado** quando for o caso; compromisso cancelado continua registrado.
 
