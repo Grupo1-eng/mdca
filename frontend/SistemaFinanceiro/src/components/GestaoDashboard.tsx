@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { Link } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext"
+import { podeAcessarAgenda } from "@/modules/gestao/agenda/permissoes"
 import { useAgendaGestao } from "@/modules/gestao/agenda/AgendaContext"
 import {
   cadastrosSemDocumento,
@@ -203,11 +204,15 @@ function PainelDoPerfil() {
 export default function GestaoDashboard() {
   const { educandos, cargaEducandos, carregarEducandos } = useEducandosGestao()
   const { compromissos, carga, carregarCompromissos } = useAgendaGestao()
+  const { user } = useAuth()
+  // Agenda só para coordenação e administrativo: os demais não carregam
+  // nem veem os compromissos.
+  const veAgenda = podeAcessarAgenda(user?.perfil)
 
   useEffect(() => {
     carregarEducandos()
-    carregarCompromissos()
-  }, [carregarEducandos, carregarCompromissos])
+    if (veAgenda) carregarCompromissos()
+  }, [carregarEducandos, carregarCompromissos, veAgenda])
 
   const valor = (pronto: boolean, n: number) => (pronto ? n : "…")
 
@@ -228,17 +233,19 @@ export default function GestaoDashboard() {
           value={valor(cargaEducandos === "pronta", educandosAtivos(educandos))}
           sub="Vínculos ativos na organização"
         />
-        <SummaryCard
-          label="Compromissos agendados"
-          value={valor(carga === "pronta", compromissosAgendados(compromissos, hojeLocal()))}
-          sub="Agenda de hoje em diante"
-        />
+        {veAgenda && (
+          <SummaryCard
+            label="Compromissos agendados"
+            value={valor(carga === "pronta", compromissosAgendados(compromissos, hojeLocal()))}
+            sub="Agenda de hoje em diante"
+          />
+        )}
       </div>
 
       <PainelIndicadores />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <ProximosCompromissos />
+        {veAgenda && <ProximosCompromissos />}
         <PainelDoPerfil />
       </div>
     </div>

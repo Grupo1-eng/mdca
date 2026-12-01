@@ -183,8 +183,11 @@ export class EducandosService {
       organizacaoId,
     );
 
+    // A situação só muda pelas rotas de inativar/reativar (só coordenação):
+    // todo educando novo nasce ativo, mesmo que o corpo diga outra coisa.
+    const { situacaoAtual: _situacaoIgnorada, ...campos } = dados;
     const data: Prisma.EducandoUncheckedCreateInput = {
-      ...dados,
+      ...campos,
       organizacaoId,
     };
 
@@ -223,8 +226,11 @@ export class EducandosService {
       );
     }
 
+    // A situação só muda pelas rotas de inativar/reativar (só coordenação):
+    // um técnico não inativa educando mandando situacaoAtual no PUT.
+    const { situacaoAtual: _situacaoIgnorada, ...campos } = dados;
     const data: Prisma.EducandoUncheckedUpdateInput = {
-      ...dados,
+      ...campos,
     };
 
     return this.prisma.educando.update({

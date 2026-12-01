@@ -16,6 +16,7 @@ import {
   rotuloPerfilGestao,
 } from "@/modules/gestao/usuarios/model"
 import { podeAcessarModulo } from "@/lib/moduloDestino"
+import { podeAcessarAgenda } from "@/modules/gestao/agenda/permissoes"
 import {
   garantirDonoDosRascunhos,
   limparRascunhosGestao,
@@ -46,9 +47,13 @@ function iniciais(nome: string): string {
 export default function GestaoModule() {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
+  // Agenda só para coordenação e administrativo; Usuários só coordenação.
+  const menuDoPerfil = podeAcessarAgenda(user?.perfil)
+    ? menu
+    : menu.filter((item) => item.to !== "/gestao/agenda")
   const itensMenu = podeGerenciarUsuarios(user?.perfil)
-    ? [...menu, itemUsuarios]
-    : menu
+    ? [...menuDoPerfil, itemUsuarios]
+    : menuDoPerfil
 
   // Efeito de layout: roda antes dos efeitos das telas filhas, que leem os
   // rascunhos. Assim um usuário nunca vê o rascunho deixado por outro.
@@ -158,7 +163,16 @@ export default function GestaoModule() {
           <Route path="educandos/:id" element={<EducandoDetalhePage />} />
           <Route path="atividades" element={<AtividadesPage />} />
           <Route path="atividades/:id" element={<AtividadeDetalhePage />} />
-          <Route path="agenda" element={<AgendaPage />} />
+          <Route
+            path="agenda"
+            element={
+              podeAcessarAgenda(user?.perfil) ? (
+                <AgendaPage />
+              ) : (
+                <Navigate to="/gestao" replace />
+              )
+            }
+          />
           <Route path="projetos" element={<ProjetosPage />} />
           <Route path="usuarios" element={<UsuariosPage />} />
           <Route path="*" element={<Navigate to="/gestao" replace />} />
