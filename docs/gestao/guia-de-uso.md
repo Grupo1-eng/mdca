@@ -6,7 +6,7 @@ Para a equipe da MDCA. Cada perfil vê só o que precisa para o seu trabalho. Em
 
 1. Abra o endereço do sistema no navegador (Chrome, Edge ou Firefox).
 2. Na tela de entrada, escolha **Gestão**, digite seu e-mail e sua senha e clique em entrar.
-3. Para sair, clique em **Sair**, no canto superior direito. Em computador compartilhado, sempre saia ao terminar.
+3. Para sair, clique em **Sair**, no canto superior direito. Em computador compartilhado, sempre saia ao terminar: ao sair, os rascunhos não salvos são apagados.
 
 Se aparecer "Erro interno ao acessar o banco" logo na primeira tela, espere alguns segundos e tente de novo: o banco "acorda" depois de um tempo parado.
 

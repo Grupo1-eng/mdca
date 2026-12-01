@@ -23,6 +23,18 @@ Uma entrada por mudança relevante, **a mais recente no topo**, no formato:
 
 ---
 
+## 2026-12-01 — Rascunhos da Gestão apagados ao sair
+
+**Tipo:** correção · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-rascunho-ao-sair`)
+
+**O que mudou:** o **Sair** da Gestão apaga todos os rascunhos não salvos (`rascunho:gestao:*` no `sessionStorage`: cadastro do educando, atendimento e encaminhamento). Para as outras saídas (Sair do Financeiro, sessão expirada), ao entrar na Gestão os rascunhos de outro usuário são apagados (`limparRascunhosGestao` e `garantirDonoDosRascunhos` em `modules/gestao/educandos/useRascunho.ts`, chamados em `GestaoModule.tsx`).
+
+**Por quê:** a chave do rascunho não tinha o usuário e sair não a apagava. No mesmo PC e na mesma aba, um técnico via o texto sigiloso não salvo de outro serviço ao abrir "+ Novo atendimento" (questionário da MDCA, perguntas 24 e 25; achado da revisão de 28/11).
+
+**Pendências:** nenhuma.
+
+---
+
 ## 2026-11-26 — Faixa etária também na edição do educando
 
 **Tipo:** evolução · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-itens-questionario`)
