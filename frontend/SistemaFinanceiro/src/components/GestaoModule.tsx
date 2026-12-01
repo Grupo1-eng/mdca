@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react"
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom"
 import mdcaLogo from "@/imports/coisaaa.png"
 import { useAuth } from "@/context/AuthContext"
@@ -15,6 +16,10 @@ import {
   rotuloPerfilGestao,
 } from "@/modules/gestao/usuarios/model"
 import { podeAcessarModulo } from "@/lib/moduloDestino"
+import {
+  garantirDonoDosRascunhos,
+  limparRascunhosGestao,
+} from "@/modules/gestao/educandos/useRascunho"
 
 const menu = [
   { label: "Dashboard", to: "/gestao", habilitado: true },
@@ -44,6 +49,17 @@ export default function GestaoModule() {
   const itensMenu = podeGerenciarUsuarios(user?.perfil)
     ? [...menu, itemUsuarios]
     : menu
+
+  // Efeito de layout: roda antes dos efeitos das telas filhas, que leem os
+  // rascunhos. Assim um usuário nunca vê o rascunho deixado por outro.
+  useLayoutEffect(() => {
+    garantirDonoDosRascunhos(user?.id)
+  }, [user?.id])
+
+  const sair = () => {
+    limparRascunhosGestao()
+    logout()
+  }
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
@@ -89,7 +105,7 @@ export default function GestaoModule() {
               )}
               <button
                 type="button"
-                onClick={logout}
+                onClick={sair}
                 className="text-xs text-white/60 hover:text-white hover:bg-white/5 rounded px-2 py-1 transition-colors cursor-pointer"
               >
                 Sair
