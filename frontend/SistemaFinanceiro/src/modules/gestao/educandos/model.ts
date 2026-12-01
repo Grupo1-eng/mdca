@@ -166,6 +166,26 @@ export function formatarCpf(valor: string): string {
   return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`
 }
 
+// Telefone no padrão da MDCA: (51) 9XXXXXXXX (DDD + celular com 9 dígitos).
+// Só números, no máximo 11; a máscara entra enquanto a pessoa digita.
+export function formatarTelefone(valor: string): string {
+  const d = valor.replace(/\D/g, "").slice(0, 11)
+  if (d.length === 0) return ""
+  if (d.length <= 2) return `(${d}`
+  return `(${d.slice(0, 2)}) ${d.slice(2)}`
+}
+
+// Telefone vazio é permitido; preenchido, precisa de DDD + 9 dígitos
+// começando por 9.
+export function problemaTelefone(valor: string): string | null {
+  const d = valor.replace(/\D/g, "")
+  if (d.length === 0) return null
+  if (d.length !== 11 || d[2] !== "9") {
+    return "Use o formato (51) 9XXXXXXXX: DDD e celular com 9 dígitos."
+  }
+  return null
+}
+
 // CPF vazio é permitido; preenchido, precisa ter os 11 dígitos.
 export function cpfIncompleto(valor: string): boolean {
   const d = normalizarDocumento(valor)
