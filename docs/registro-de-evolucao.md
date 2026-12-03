@@ -23,6 +23,18 @@ Uma entrada por mudança relevante, **a mais recente no topo**, no formato:
 
 ---
 
+## 2026-12-03 — Manual de entrega do sistema
+
+**Tipo:** manutenção · **Grupo:** ambos · **PR:** a abrir (branch `feature/financeiro-documentacao-entrega`)
+
+**O que mudou:** novo manual em [`docs/entrega/`](entrega/README.md), escrito para a MDCA e para as aulas de programação com os educandos: o que é o sistema e as peças dele, pré-requisitos, instalação e configuração (variáveis de ambiente, migrations, criação da organização e do primeiro coordenador), produção, tutorial de teste por perfil, testes automáticos, problemas comuns, glossário e desafios. O `backend/.env.example`, apagado no commit `2a432a0` mas citado no `backend/README.md`, voltou, sem as variáveis `R2_*` (o código não as usa).
+
+**Por quê:** entrega do sistema ao cliente. Não havia um passo a passo de instalação do zero, e um banco novo não tem como criar o primeiro usuário pela tela (não há cadastro público).
+
+**Pendências:** o roteiro de instalação foi conferido no código e com os testes automáticos (backend 409, frontend 295), mas não executado contra um banco vazio. A tela de comprovantes do Financeiro chama `/api/lancamentos/:id/anexos`, rota que não existe no backend (registrado em "Limitações conhecidas").
+
+---
+
 ## 2026-12-01 — Agenda restrita e situação do educando protegida
 
 **Tipo:** correção · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-restricoes-perfis`)
