@@ -23,189 +23,23 @@ Uma entrada por mudança relevante, **a mais recente no topo**, no formato:
 
 ---
 
-## 2026-12-03 — Manual de entrega do sistema
+## 2026-11-19 — Relatórios em PDF: execução orçamentária, fluxo de caixa e extrato (RF60)
 
-**Tipo:** manutenção · **Grupo:** ambos · **PR:** a abrir (branch `feature/financeiro-documentacao-entrega`)
-
-**O que mudou:** novo manual em [`docs/entrega/`](entrega/README.md), escrito para a MDCA e para as aulas de programação com os educandos: o que é o sistema e as peças dele, pré-requisitos, instalação e configuração (variáveis de ambiente, migrations, criação da organização e do primeiro coordenador), produção, tutorial de teste por perfil, testes automáticos, problemas comuns, glossário e desafios. O `backend/.env.example`, apagado no commit `2a432a0` mas citado no `backend/README.md`, voltou, sem as variáveis `R2_*` (o código não as usa).
-
-**Por quê:** entrega do sistema ao cliente. Não havia um passo a passo de instalação do zero, e um banco novo não tem como criar o primeiro usuário pela tela (não há cadastro público).
-
-**Pendências:** o roteiro de instalação foi conferido no código e com os testes automáticos (backend 409, frontend 295), mas não executado contra um banco vazio. A tela de comprovantes do Financeiro chama `/api/lancamentos/:id/anexos`, rota que não existe no backend (registrado em "Limitações conhecidas").
-
----
-
-## 2026-12-01 — Agenda restrita e situação do educando protegida
-
-**Tipo:** correção · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-restricoes-perfis`)
-
-**O que mudou:** `/api/compromissos` passa a exigir coordenação ou administrativo (`PERFIS_AGENDA`); na tela, o menu Agenda, a rota `/gestao/agenda`, o cartão "Compromissos agendados" e o bloco "Próximos compromissos" só aparecem para esses perfis. `situacaoAtual` enviado no POST/PUT de educando é ignorado: só inativar/reativar (coordenação) mudam a situação. Testes em `gestao/restricoes-perfis.integration.spec.ts` (8 perfis na agenda; PUT com `situacaoAtual`).
-
-**Por quê:** a agenda não tinha restrição de perfil e um técnico inativava educando pela API (revisão de 28/11). Decisão em [`decisoes.md`](decisoes.md).
-
-**Pendências:** `GET /api/usuarios` segue aberto a qualquer perfil logado: a rota é compartilhada e um teste do Financeiro (`shared/usuarios/usuarios.integration.spec.ts`, "lista só os usuários da organização do token") usa o administrativo para listar; fica para combinar com o grupo.
-
----
-
-## 2026-12-01 — Telefone com no máximo 12 números
-
-**Tipo:** correção · **Grupo:** gestão · **PR:** #48 (branch `feature/gestao-telefone-formato`), ajustado depois direto na `main` a pedido do usuário
-
-**O que mudou:** o telefone do educando e o de cada responsável continuam livres, mas aceitam no máximo 12 números: DDD de 2 ou 3 dígitos (51 ou 051) + celular de 9 (`limitarTelefone` em `gestao/educandos/model.ts`). Também aceita parênteses, espaço e hífen; letras são descartadas. Sem máscara obrigatória e sem bloqueio ao salvar (a primeira versão, do #48, impunha `(51) 9XXXXXXXX`).
-
-**Por quê:** o campo aceitava texto sem limite (havia no banco um telefone com 25 dígitos).
-
-**Pendências:** o backend não limita o telefone; o telefone do cadastro do Financeiro (`Cadastros.tsx`) não foi mexido.
-
----
-
-## 2026-12-01 — Rascunhos da Gestão apagados ao sair
-
-**Tipo:** correção · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-rascunho-ao-sair`)
-
-**O que mudou:** o **Sair** da Gestão apaga todos os rascunhos não salvos (`rascunho:gestao:*` no `sessionStorage`: cadastro do educando, atendimento e encaminhamento). Para as outras saídas (Sair do Financeiro, sessão expirada), ao entrar na Gestão os rascunhos de outro usuário são apagados (`limparRascunhosGestao` e `garantirDonoDosRascunhos` em `modules/gestao/educandos/useRascunho.ts`, chamados em `GestaoModule.tsx`).
-
-**Por quê:** a chave do rascunho não tinha o usuário e sair não a apagava. No mesmo PC e na mesma aba, um técnico via o texto sigiloso não salvo de outro serviço ao abrir "+ Novo atendimento" (questionário da MDCA, perguntas 24 e 25; achado da revisão de 28/11).
-
-**Pendências:** nenhuma.
-
----
-
-## 2026-11-26 — Faixa etária também na edição do educando
-
-**Tipo:** evolução · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-itens-questionario`)
-
-**O que mudou:** `PUT /api/educandos/:id` e o formulário passam a conferir a faixa de 6 a 17 anos quando a data de nascimento é alterada (`mesmaData` em `gestao/educandos/faixa-etaria.ts`, `confereFaixaEtaria` no front). Sem mudança na data, quem já é educando e fez 18 anos segue editável.
-
-**Por quê:** questionário da MDCA, pergunta 4; antes só o cadastro novo conferia, e uma data errada podia ser corrigida para fora da faixa.
-
-**Pendências:** nenhuma.
-
----
-
-## 2026-11-26 — Lista de presença por atividade (CSV)
-
-**Tipo:** evolução · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-itens-questionario`)
-
-**O que mudou:** na página da atividade, o quadro "Lista de presença" exporta em CSV a presença de cada educando nos encontros de um período, com totais e frequência. Backend: `GET /api/frequencias/atividade/:id?inicio&fim` (só coordenação e administrativo). Utilitários de exportação e a lista de quem exporta foram para `gestao/exportacao.ts` (o painel passou a usá-los).
-
-**Por quê:** questionário da MDCA, perguntas 12, 13 e 21 (prestação de contas mensal, filtrada para cada parceiro). Ver [`decisoes.md`](decisoes.md).
-
-**Pendências:** nenhuma.
-
----
-
-## 2026-11-26 — Correção: período dos encontros no painel
-
-**Tipo:** correção · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-itens-questionario`)
-
-**O que mudou:** o painel passou a filtrar os encontros por dia (`intervaloDeDias` em `gestao/atividades/regras-atividades.ts`). Evoluções seguem filtradas no calendário de Brasília.
-
-**Por quê:** o encontro guarda só o dia, à meia-noite UTC (`dataDoDia`), e o painel aplicava o intervalo de Brasília (03:00 UTC): encontro do dia 1º ficava fora do mês e o do dia 1º do mês seguinte entrava no anterior.
-
-Também passaram a recusar (400 "Período inválido.") datas que não existem no calendário, como 2026-11-31 (antes viravam o dia seguinte; na lista de presença davam erro 500): `ehDataReal`.
-
-**Pendências:** nenhuma.
-
----
-
-## 2026-11-26 — Situações de vulnerabilidade constatadas no cadastro
-
-**Tipo:** evolução · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-itens-questionario`)
-
-**O que mudou:** o bloco "Ingresso, vulnerabilidades e encaminhamento" da ficha ganhou um segundo grupo de caixas de marcar, "Outras situações de vulnerabilidade constatadas": uso de substâncias psicoativas na família, questões de saúde mental e neurodivergência (`VULNERABILIDADES_CONSTATADAS` em `gestao/educandos/model.ts`). Gravado no mesmo campo dos motivos de ingresso (`motivos_ingresso`), sem migration.
-
-**Por quê:** questionário da MDCA, pergunta 19 (dados de cadastro essenciais).
-
-**Pendências:** documentação e certidões continuam fora (exigem campo novo e armazenamento de arquivos).
-
----
-
-## 2026-11-26 — Exportação do painel só para coordenação e administrativo
-
-**Tipo:** evolução · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-exportacao-painel-perfis`)
-
-**O que mudou:** os botões "Exportar CSV" e "Exportar PDF" do painel de indicadores aparecem só para coordenação e administrativo (`PERFIS_EXPORTAM_PAINEL` em `gestao/dashboard/painel.ts`). Técnicos e educador continuam vendo o painel. Também fechado sem merge o PR #42 (autorização de uso de imagem): Gestão e Financeiro concluíram que não é necessário; a migration nunca foi aplicada.
-
-**Por quê:** decisão do usuário (26/11). A US05 fala em exportação pela coordenação; o administrativo cuida das rotinas de prestação de contas. Ver [`decisoes.md`](decisoes.md).
-
-**Pendências:** a exportação é gerada na tela; a rota `GET /api/painel` segue aberta a todos os perfis da Gestão (só números agregados), então a restrição é de interface.
-
----
-
-## 2026-11-24 — Listas dos técnicos, sigilo nos acompanhamentos e guia de uso
-
-**Tipo:** evolução e correção · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-melhorias-sem-compartilhado`)
+**Tipo:** evolução · **Grupo:** financeiro · **PR:** #N (branch `feature/financeiro-relatorios-pdf`)
 
 **O que mudou:**
-- `GET /api/encaminhamentos/em-aberto` e `GET /api/evolucoes/recentes` (técnicos e coordenação): listas do painel, só com educando, data, destino, situação e profissional, sem nenhum texto. No Dashboard, substituem os blocos "próxima etapa" dos técnicos; a coordenação também vê os encaminhamentos em aberto.
-- `GET /api/acompanhamentos-encaminhamento` e `/:id`: encaminhamento ligado a evolução sigilosa de outro serviço não entrega as observações (pendência do sigilo de 24/11).
-- `docs/gestao/guia-de-uso.md`: guia rápido por perfil, para a capacitação da equipe (questionário, pergunta 18).
+- **Botão "Exportar PDF"** na tela Relatórios › Execução Orçamentária, ao lado da planilha. O PDF traz: organização, título e período no cabeçalho; identificação do projeto (tipo, situação, vigência, orçamento total, descrição); resumo (orçado, realizado, % executado, saldo a executar, entradas recebidas, saldo do projeto); orçado x realizado por categoria com a situação em texto ("Acima do orçado", "Sem orçamento"); e entradas e saídas por origem com a participação no total. Rodapé com quem emitiu, quando e "Página X de Y".
+- **Botão "Exportar PDF"** também em Relatórios › Fluxo de Caixa: resumo do período (entradas, saídas e resultado, realizados e previstos), dois gráficos de pizza (entradas previstas divididas em recebidas e a receber; saídas previstas divididas em pagas e a pagar), tabela realizado x previsto por semana, mês ou ano (a semana aparece como "Semana de 01/11") com o total. Os relatórios em PDF não trazem seção de critérios do cálculo.
+- **Botão "Exportar PDF"** também em Relatórios › Extrato Financeiro, em A4 paisagem: os filtros aplicados no cabeçalho; resumo separando o realizado (recebidas, pagas) do pendente (a receber, a pagar); lançamentos em ordem cronológica com projeto, conta, categoria completa ("Pessoal › Salários"), favorecido/origem (contato), situação, entrada e saída; e os totais por categoria.
+- **Gerador genérico** em `frontend/SistemaFinanceiro/src/lib/pdf.ts` (jsPDF + jspdf-autotable, carregados só ao exportar): o relatório monta um `DocumentoPdf` puro (`lib/pdfExecucao.ts`, com testes) e o gerador só desenha. Tabelas repetem o cabeçalho a cada página, e tabelas pequenas não são partidas.
+- **Login e `GET /api/auth/me`** passam a devolver `organizacao: { id, nome }`, usada no cabeçalho do PDF.
+- O tipo `Projeto` do frontend ganhou `tipo` (o backend já devolvia). O `pnpm-lock.yaml` foi regerado (estava sem o `write-excel-file`; `pnpm install --frozen-lockfile` falhava).
 
-**Por quê:** questionário da MDCA (perguntas 18, 23, 24 e 25).
+**Por quê:** RF60 (relatórios em PDF), pendente desde a exportação em planilha (PR #24). A Execução Orçamentária veio primeiro por ser a usada na prestação de contas aos financiadores.
 
-**Pendências:** rascunho que sobrevive a fechar a aba (pergunta 26) ficou de fora de propósito: gravaria dados sensíveis nos computadores compartilhados da sede.
-
----
-
-## 2026-11-24 — Painel de indicadores da Gestão
-
-**Tipo:** evolução · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-painel-indicadores`)
-
-**O que mudou:**
-- Backend: `gestao/painel` com `GET /api/painel` (filtros de período e iniciativa, isolamento por organização, orçamento só para a coordenação). Cálculo em `calculo-painel.ts` (função pura). Ver [decisão](decisoes.md).
-- Frontend: bloco "Painel de indicadores" na tela inicial da Gestão, com período (atalhos "Este mês", "Mês passado", "Este ano"), iniciativa, quatro indicadores (mais o orçamento para a coordenação), tabela por iniciativa e exportação em CSV e PDF. Saíram os blocos "próxima etapa" que o painel substitui.
-- Correção: o bloco "Pendências cadastrais" saiu do painel do administrativo, que desde o PR #39 não recebe CPF e NIS (todos apareceriam como pendentes).
-
-**Por quê:** US05 (RF15, RF16, RN07, RN08); questionário da MDCA (perguntas 12, 13, 14, 21 e 22).
-
-**Pendências:** relatório por parceiro/financiador (depende de campo no projeto, compartilhado com o Financeiro).
-
----
-
-## 2026-11-24 — Faixa etária no cadastro e ajustes na tela de Usuários
-
-**Tipo:** evolução e correção · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-usuarios-ajustes`)
-
-**O que mudou:**
-- Cadastro de educando novo: data de nascimento fora de 6 a 17 anos, ou no futuro, é recusada na tela (aviso no campo e botão desabilitado) e no `POST /api/educandos` (400 com mensagem em português). A edição não confere a idade. Ver [decisão](decisoes.md).
-- Tela de Usuários (Gestão): e-mail sem @ ou sem domínio é recusado antes de enviar; erros do backend (parte em inglês, mensagens padrão do class-validator da rota compartilhada `/api/usuarios`) são traduzidos e aparecem dentro do formulário, não no topo; ao clicar em "Editar" ou "+ Novo usuário", a página rola até o formulário e foca o nome.
-
-**Por quê:** questionário da MDCA (pergunta 4) e problemas encontrados pelo usuário no teste da tela de Usuários.
-
-**Pendências:** a rota compartilhada `/api/usuarios` continua devolvendo mensagens em inglês para outros clientes (a tela de Usuários do Financeiro); a correção foi só na tela da Gestão.
-
----
-
-## 2026-11-24 — Listagens da Gestão com dados por perfil
-
-**Tipo:** correção (dados sensíveis) · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-dados-por-perfil`)
-
-**O que mudou:**
-- `GET /api/educandos`: educador e administrativo recebem só `id`, `nome`, `situacaoAtual` e `educandoProjetos` (vínculos ativos); técnicos e coordenação seguem com o registro inteiro.
-- `GET /api/iniciativas`: `orcamentoTotal` só para a coordenação.
-- Frontend: o administrativo passa a ver o educando como o educador (lista e frequência, sem a aba "Ficha cadastral"), já que a listagem não traz mais o cadastro. Ver [decisão](decisoes.md).
-
-**Por quê:** questionário da MDCA (perguntas 17, 22 e 34); itens 2 e 3 da comparação questionário × projeto.
-
-**Pendências:** nenhuma.
-
----
-
-## 2026-11-24 — Evolução sigilosa aplicada no backend
-
-**Tipo:** correção (sigilo) · **Grupo:** gestão · **PR:** a abrir (branch `feature/gestao-sigilo-evolucoes`)
-
-**O que mudou:**
-- `gestao/evolucoes/sigilo.ts`: quem vê o conteúdo de uma evolução sigilosa (quem registrou, técnicos do mesmo serviço e coordenação, ver [decisão](decisoes.md)).
-- `GET /api/evolucoes` e `GET /api/evolucoes/:id`: para quem não pode ver, `titulo`, `descricao`, `intervencaoUsuario` e `intervencaoFamilia` vêm `null`, com `conteudoOculto: true`; encaminhamentos aninhados perdem a descrição e as observações dos acompanhamentos. A resposta passa a trazer o perfil de quem registrou.
-- `PUT /api/evolucoes/:id`: 403 para quem não pode ver.
-- `GET /api/encaminhamentos` e `GET /api/encaminhamentos/:id`: encaminhamento ligado a evolução sigilosa de outro serviço vem sem descrição e sem observações.
-- Frontend: a ficha mostra o aviso de sigilo quando o backend oculta o conteúdo, e o perfil de quem registrou ao lado do nome.
-
-**Por quê:** MDCA, perguntas 24 e 25 (RF07, RN09). Antes, o sigilo era só visual.
-
-**Pendências:** `GET /api/acompanhamentos-encaminhamento` (rota direta) ainda devolve as observações; a tela não usa essa rota nem liga encaminhamentos a evoluções. Falta a MDCA confirmar se a coordenação vê os sigilosos.
+**Pendências:**
+- Logo do MDCA no cabeçalho (o `src/imports/coisaaa.png` do frontend é um ponteiro do Git LFS, não a imagem).
+- A planilha da Execução continua misturando as três tabelas numa só; pode passar a usar o mesmo documento do PDF.
 
 ---
 
