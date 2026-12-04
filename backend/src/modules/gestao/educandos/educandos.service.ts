@@ -9,6 +9,9 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { CreateEducandoDto } from './dto/create-educando.dto';
 import { UpdateEducandoDto } from './dto/update-educando.dto';
+import { Perfil } from '../../auth/perfis.constants';
+import { PERFIS_LISTAGEM_COMPLETA_EDUCANDOS } from '../perfis-gestao';
+import { mesmaData, problemaFaixaEtaria } from './faixa-etaria';
 
 // Vínculos ativos com iniciativas, do mais recente ao mais antigo. A tela
 // usa o primeiro como vínculo principal.
@@ -18,42 +21,49 @@ const VINCULOS_ATIVOS = {
   include: { projeto: { select: { id: true, nome: true, tipo: true } } },
 } satisfies Prisma.Educando$educandoProjetosArgs;
 
+// Listagem para educador e administrativo: sem documentos, saúde, renda,
+// endereço ou família. A chamada e a lista usam só isto.
+const LISTAGEM_REDUZIDA = {
+  id: true,
+  nome: true,
+  situacaoAtual: true,
+  educandoProjetos: VINCULOS_ATIVOS,
+} satisfies Prisma.EducandoSelect;
+
 @Injectable()
 export class EducandosService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Técnicos e coordenação recebem o cadastro inteiro; os demais perfis só
+  // id, nome, situação e vínculos ativos (PERFIS_LISTAGEM_COMPLETA_EDUCANDOS).
   async listarTodos(
     organizacaoId: number,
     apenasAtivos = true,
     nome?: string,
+    perfil?: string,
   ) {
+    const completo =
+      perfil !== undefined &&
+      PERFIS_LISTAGEM_COMPLETA_EDUCANDOS.includes(perfil as Perfil);
+
+    const where: Prisma.EducandoWhereInput = {
+      organizacaoId,
+      ...(apenasAtivos ? { situacaoAtual: 'ativo' } : {}),
+      ...(nome ? { nome: { contains: nome, mode: 'insensitive' } } : {}),
+    };
+
+    if (completo) {
+      return this.prisma.educando.findMany({
+        where,
+        include: { educandoProjetos: VINCULOS_ATIVOS },
+        orderBy: { nome: 'asc' },
+      });
+    }
+
     return this.prisma.educando.findMany({
-      where: {
-        organizacaoId,
-
-        ...(apenasAtivos
-          ? {
-              situacaoAtual: 'ativo',
-            }
-          : {}),
-
-        ...(nome
-          ? {
-              nome: {
-                contains: nome,
-                mode: 'insensitive',
-              },
-            }
-          : {}),
-      },
-
-      include: {
-        educandoProjetos: VINCULOS_ATIVOS,
-      },
-
-      orderBy: {
-        nome: 'asc',
-      },
+      where,
+      select: LISTAGEM_REDUZIDA,
+      orderBy: { nome: 'asc' },
     });
   }
 
@@ -157,6 +167,11 @@ export class EducandosService {
     dados: CreateEducandoDto,
     organizacaoId: number,
   ) {
+    if (dados.dataNascimento) {
+      const problema = problemaFaixaEtaria(dados.dataNascimento);
+      if (problema) throw new BadRequestException(problema);
+    }
+
     await this.verificarDuplicidade(
       organizacaoId,
       dados.cpf,
@@ -168,8 +183,11 @@ export class EducandosService {
       organizacaoId,
     );
 
+    // A situação só muda pelas rotas de inativar/reativar (só coordenação):
+    // todo educando novo nasce ativo, mesmo que o corpo diga outra coisa.
+    const { situacaoAtual: _situacaoIgnorada, ...campos } = dados;
     const data: Prisma.EducandoUncheckedCreateInput = {
-      ...dados,
+      ...campos,
       organizacaoId,
     };
 
@@ -183,7 +201,14 @@ export class EducandosService {
     dados: UpdateEducandoDto,
     organizacaoId: number,
   ) {
-    await this.buscarPorId(id, organizacaoId);
+    const atual = await this.buscarPorId(id, organizacaoId);
+
+    // Faixa etária só se a data de nascimento mudou: quem já é educando e
+    // completou 18 anos segue editável sem mexer na data.
+    if (dados.dataNascimento && !mesmaData(dados.dataNascimento, atual.dataNascimento)) {
+      const problema = problemaFaixaEtaria(dados.dataNascimento);
+      if (problema) throw new BadRequestException(problema);
+    }
 
     if (dados.cpf || dados.nis) {
       await this.verificarDuplicidade(
@@ -201,8 +226,11 @@ export class EducandosService {
       );
     }
 
+    // A situação só muda pelas rotas de inativar/reativar (só coordenação):
+    // um técnico não inativa educando mandando situacaoAtual no PUT.
+    const { situacaoAtual: _situacaoIgnorada, ...campos } = dados;
     const data: Prisma.EducandoUncheckedUpdateInput = {
-      ...dados,
+      ...campos,
     };
 
     return this.prisma.educando.update({

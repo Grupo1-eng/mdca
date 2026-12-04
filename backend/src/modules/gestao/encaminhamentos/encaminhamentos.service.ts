@@ -6,11 +6,21 @@ import {
 
 import { PrismaService } from '../../../prisma/prisma.service';
 import { CreateEncaminhamentoDto } from './dto/create-encaminhamento.dto';
+import {
+  EVOLUCAO_PARA_SIGILO,
+  Leitor,
+  aplicarSigiloEncaminhamento,
+} from '../evolucoes/sigilo';
+
+type UsuarioLeitor = Leitor & { organizacaoId: number };
 
 // Nome de quem registrou o encaminhamento, para a linha do tempo da ficha.
 const PROFISSIONAL = {
   profissional: { select: { id: true, nome: true } },
 } as const;
+
+// Itens nas listas do painel dos técnicos.
+const LIMITE_PAINEL = 8;
 
 @Injectable()
 export class EncaminhamentosService {
@@ -75,26 +85,27 @@ export class EncaminhamentosService {
 
   async listarPorEducando(
     educandoId: number,
-    organizacaoId: number,
+    usuario: UsuarioLeitor,
   ) {
     await this.validarEducando(
       educandoId,
-      organizacaoId,
+      usuario.organizacaoId,
     );
 
-    return this.prisma.encaminhamento.findMany({
+    const encaminhamentos = await this.prisma.encaminhamento.findMany({
       where: {
         educandoId,
 
         educando: {
           is: {
-            organizacaoId,
+            organizacaoId: usuario.organizacaoId,
           },
         },
       },
 
       include: {
         ...PROFISSIONAL,
+        ...EVOLUCAO_PARA_SIGILO,
         acompanhamentos: {
           orderBy: {
             data: 'desc',
@@ -106,11 +117,36 @@ export class EncaminhamentosService {
         dataEncaminhamento: 'desc',
       },
     });
+
+    // Ligado a uma evolução sigilosa de outro serviço: sem a descrição.
+    return encaminhamentos.map((encaminhamento) =>
+      aplicarSigiloEncaminhamento(encaminhamento, usuario),
+    );
+  }
+
+  // Sem descrição nem acompanhamentos: só o que a lista do painel mostra
+  // (educando, destino, data e situação), sem conteúdo sigiloso.
+  async listarEmAberto(organizacaoId: number, limite = LIMITE_PAINEL) {
+    return this.prisma.encaminhamento.findMany({
+      where: {
+        educando: { is: { organizacaoId } },
+        NOT: { situacaoAtual: { equals: 'efetivado', mode: 'insensitive' } },
+      },
+      select: {
+        id: true,
+        destino: true,
+        dataEncaminhamento: true,
+        situacaoAtual: true,
+        educando: { select: { id: true, nome: true } },
+      },
+      orderBy: { dataEncaminhamento: 'asc' },
+      take: limite,
+    });
   }
 
   async buscarPorId(
     id: number,
-    organizacaoId: number,
+    usuario: UsuarioLeitor,
   ) {
     const encaminhamento =
       await this.prisma.encaminhamento.findFirst({
@@ -119,13 +155,14 @@ export class EncaminhamentosService {
 
           educando: {
             is: {
-              organizacaoId,
+              organizacaoId: usuario.organizacaoId,
             },
           },
         },
 
         include: {
           ...PROFISSIONAL,
+          ...EVOLUCAO_PARA_SIGILO,
           acompanhamentos: {
             orderBy: {
               data: 'desc',
@@ -140,7 +177,7 @@ export class EncaminhamentosService {
       );
     }
 
-    return encaminhamento;
+    return aplicarSigiloEncaminhamento(encaminhamento, usuario);
   }
 
   async criar(

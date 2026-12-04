@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react"
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom"
 import mdcaLogo from "@/imports/coisaaa.png"
 import { useAuth } from "@/context/AuthContext"
@@ -15,6 +16,11 @@ import {
   rotuloPerfilGestao,
 } from "@/modules/gestao/usuarios/model"
 import { podeAcessarModulo } from "@/lib/moduloDestino"
+import { podeAcessarAgenda } from "@/modules/gestao/agenda/permissoes"
+import {
+  garantirDonoDosRascunhos,
+  limparRascunhosGestao,
+} from "@/modules/gestao/educandos/useRascunho"
 
 const menu = [
   { label: "Dashboard", to: "/gestao", habilitado: true },
@@ -41,9 +47,24 @@ function iniciais(nome: string): string {
 export default function GestaoModule() {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
+  // Agenda só para coordenação e administrativo; Usuários só coordenação.
+  const menuDoPerfil = podeAcessarAgenda(user?.perfil)
+    ? menu
+    : menu.filter((item) => item.to !== "/gestao/agenda")
   const itensMenu = podeGerenciarUsuarios(user?.perfil)
-    ? [...menu, itemUsuarios]
-    : menu
+    ? [...menuDoPerfil, itemUsuarios]
+    : menuDoPerfil
+
+  // Efeito de layout: roda antes dos efeitos das telas filhas, que leem os
+  // rascunhos. Assim um usuário nunca vê o rascunho deixado por outro.
+  useLayoutEffect(() => {
+    garantirDonoDosRascunhos(user?.id)
+  }, [user?.id])
+
+  const sair = () => {
+    limparRascunhosGestao()
+    logout()
+  }
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
@@ -89,7 +110,7 @@ export default function GestaoModule() {
               )}
               <button
                 type="button"
-                onClick={logout}
+                onClick={sair}
                 className="text-xs text-white/60 hover:text-white hover:bg-white/5 rounded px-2 py-1 transition-colors cursor-pointer"
               >
                 Sair
@@ -142,7 +163,16 @@ export default function GestaoModule() {
           <Route path="educandos/:id" element={<EducandoDetalhePage />} />
           <Route path="atividades" element={<AtividadesPage />} />
           <Route path="atividades/:id" element={<AtividadeDetalhePage />} />
-          <Route path="agenda" element={<AgendaPage />} />
+          <Route
+            path="agenda"
+            element={
+              podeAcessarAgenda(user?.perfil) ? (
+                <AgendaPage />
+              ) : (
+                <Navigate to="/gestao" replace />
+              )
+            }
+          />
           <Route path="projetos" element={<ProjetosPage />} />
           <Route path="usuarios" element={<UsuariosPage />} />
           <Route path="*" element={<Navigate to="/gestao" replace />} />

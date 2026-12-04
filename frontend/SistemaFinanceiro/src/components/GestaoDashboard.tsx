@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { Link } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext"
+import { podeAcessarAgenda } from "@/modules/gestao/agenda/permissoes"
 import { useAgendaGestao } from "@/modules/gestao/agenda/AgendaContext"
 import {
   cadastrosSemDocumento,
@@ -10,13 +11,16 @@ import {
   hojeLocal,
   proximosCompromissos,
 } from "@/modules/gestao/dashboard/indicadores"
+import PainelIndicadores from "@/modules/gestao/dashboard/PainelIndicadores"
+import {
+  EncaminhamentosEmAberto,
+  UltimosAtendimentos,
+} from "@/modules/gestao/dashboard/ListasTecnicos"
 import { useEducandosGestao } from "@/modules/gestao/educandos/EducandosContext"
 
-// Educandos e agenda vêm da API. Atendimentos, encaminhamentos, encontros e
-// indicadores por iniciativa dependem de rotas que ainda não existem e
-// aparecem como "próxima etapa", sem números de exemplo.
-
-const PROXIMA_ETAPA = "Disponível na próxima etapa da integração"
+// Tudo vem da API: educandos, agenda, painel de indicadores (GET /api/painel)
+// e, para técnicos e coordenação, encaminhamentos em aberto e últimos
+// atendimentos (sem texto de atendimento).
 
 function formatarData(data: string) {
   return data.split("-").reverse().join("/")
@@ -47,15 +51,6 @@ function SummaryCard({
       <p className="text-2xl font-semibold text-[var(--foreground)]">{value}</p>
       <p className="text-xs text-[var(--muted-foreground)] mt-1">{sub}</p>
     </div>
-  )
-}
-
-function EmBreve({ titulo, texto }: { titulo: string; texto: string }) {
-  return (
-    <section className="bg-white rounded-lg border border-dashed border-[var(--border)] p-5">
-      <h2 className="font-semibold text-sm text-[var(--foreground)]">{titulo}</h2>
-      <p className="text-xs text-[var(--muted-foreground)] mt-1">{texto}</p>
-    </section>
   )
 }
 
@@ -176,10 +171,11 @@ function EducandosPorIniciativa() {
 function PainelDoPerfil() {
   const { user } = useAuth()
 
+  // O administrativo não recebe CPF e NIS na listagem (PR #39): sem o
+  // bloco de pendências cadastrais, que dependia desses campos.
   if (user?.perfil === "administrativo") {
     return (
-      <div className="grid gap-4 lg:grid-cols-2">
-        <PendenciasCadastrais />
+      <div className="grid gap-4">
         <EducandosPorIniciativa />
       </div>
     )
@@ -190,26 +186,17 @@ function PainelDoPerfil() {
     user?.perfil === "tecnico_psicologia"
   ) {
     return (
-      <div className="grid gap-4 lg:grid-cols-2">
-        <EmBreve
-          titulo="Encaminhamentos em aberto"
-          texto={`${PROXIMA_ETAPA}. Por enquanto, consulte na ficha de cada educando.`}
-        />
-        <EmBreve
-          titulo="Últimos atendimentos registrados"
-          texto={`${PROXIMA_ETAPA}. Por enquanto, consulte na ficha de cada educando.`}
-        />
+      <div className="grid gap-4">
+        <EncaminhamentosEmAberto />
+        <UltimosAtendimentos />
       </div>
     )
   }
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4">
       <PendenciasCadastrais />
+      <EncaminhamentosEmAberto />
       <EducandosPorIniciativa />
-      <EmBreve
-        titulo="Encontros e frequência por iniciativa"
-        texto={`${PROXIMA_ETAPA}: encontros realizados, frequência média e atendimentos por iniciativa.`}
-      />
     </div>
   )
 }
@@ -217,11 +204,15 @@ function PainelDoPerfil() {
 export default function GestaoDashboard() {
   const { educandos, cargaEducandos, carregarEducandos } = useEducandosGestao()
   const { compromissos, carga, carregarCompromissos } = useAgendaGestao()
+  const { user } = useAuth()
+  // Agenda só para coordenação e administrativo: os demais não carregam
+  // nem veem os compromissos.
+  const veAgenda = podeAcessarAgenda(user?.perfil)
 
   useEffect(() => {
     carregarEducandos()
-    carregarCompromissos()
-  }, [carregarEducandos, carregarCompromissos])
+    if (veAgenda) carregarCompromissos()
+  }, [carregarEducandos, carregarCompromissos, veAgenda])
 
   const valor = (pronto: boolean, n: number) => (pronto ? n : "…")
 
@@ -236,32 +227,27 @@ export default function GestaoDashboard() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <SummaryCard
           label="Educandos ativos"
           value={valor(cargaEducandos === "pronta", educandosAtivos(educandos))}
           sub="Vínculos ativos na organização"
         />
-        <SummaryCard
-          label="Compromissos agendados"
-          value={valor(carga === "pronta", compromissosAgendados(compromissos, hojeLocal()))}
-          sub="Agenda de hoje em diante"
-        />
-        <SummaryCard label="Atendimentos na semana" value="—" sub={PROXIMA_ETAPA} />
-        <SummaryCard label="Encontros realizados" value="—" sub={PROXIMA_ETAPA} />
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <ProximosCompromissos />
-        <div className="lg:col-span-2">
-          <EmBreve
-            titulo="Próximas chamadas de atividade"
-            texto={`${PROXIMA_ETAPA}: encontros e registro de frequência.`}
+        {veAgenda && (
+          <SummaryCard
+            label="Compromissos agendados"
+            value={valor(carga === "pronta", compromissosAgendados(compromissos, hojeLocal()))}
+            sub="Agenda de hoje em diante"
           />
-        </div>
+        )}
       </div>
 
-      <PainelDoPerfil />
+      <PainelIndicadores />
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {veAgenda && <ProximosCompromissos />}
+        <PainelDoPerfil />
+      </div>
     </div>
   )
 }

@@ -44,8 +44,18 @@ export class EncaminhamentosController {
   ) {
     return this.service.listarPorEducando(
       educandoId,
-      usuario.organizacaoId,
+      usuario,
     );
+  }
+
+  // Painel dos técnicos: encaminhamentos ainda não efetivados, mais antigos
+  // primeiro. Antes de ':id', para "em-aberto" não ser lido como número.
+  @Get('em-aberto')
+  emAberto(
+    @UsuarioAtual()
+    usuario: UsuarioAutenticado,
+  ) {
+    return this.service.listarEmAberto(usuario.organizacaoId);
   }
 
   @Get(':id')
@@ -58,7 +68,7 @@ export class EncaminhamentosController {
   ) {
     return this.service.buscarPorId(
       id,
-      usuario.organizacaoId,
+      usuario,
     );
   }
 

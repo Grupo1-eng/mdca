@@ -3,12 +3,16 @@ import { educandosSeed } from "./data/mock"
 import {
   cpfIncompleto,
   formatarCpf,
+  limitarTelefone,
   alternarSituacaoEmMemoria,
   duplicidadeDe,
   educandoVazio,
   filtrarEducandos,
   permissoesEducandos,
   salvarEducandoEmMemoria,
+  idadeEm,
+  confereFaixaEtaria,
+  problemaFaixaEtaria,
 } from "./model"
 
 describe("domínio temporário de Educandos", () => {
@@ -111,6 +115,13 @@ describe("domínio temporário de Educandos", () => {
     expect(permissoesEducandos("educador").verCadastro).toBe(false)
   })
 
+  it("administrativo vê o mesmo que o educador: sem ficha cadastral", () => {
+    expect(permissoesEducandos("administrativo")).toEqual(
+      permissoesEducandos("educador"),
+    )
+    expect(permissoesEducandos("administrativo").verCadastro).toBe(false)
+  })
+
   it("cria, edita e inativa um educando durante a sessão", () => {
     const novo = novoEducando()
     const criados = salvarEducandoEmMemoria(educandosSeed, novo)
@@ -143,5 +154,58 @@ describe("CPF", () => {
     expect(cpfIncompleto("")).toBe(false)
     expect(cpfIncompleto("123.456.789-1")).toBe(true)
     expect(cpfIncompleto("123.456.789-10")).toBe(false)
+  })
+})
+
+describe("telefone: campo livre com no máximo 12 números", () => {
+  it("aceita DDD de 2 ou 3 dígitos + 9 dígitos, do jeito que a pessoa digitar", () => {
+    expect(limitarTelefone("")).toBe("")
+    expect(limitarTelefone("51999991010")).toBe("51999991010")
+    expect(limitarTelefone("(051) 99999-1010")).toBe("(051) 99999-1010")
+    expect(limitarTelefone("(51) 99999-1010")).toBe("(51) 99999-1010")
+  })
+
+  it("não deixa passar de 12 números e descarta letras", () => {
+    expect(limitarTelefone("0519999910109999")).toBe("051999991010")
+    expect(limitarTelefone("5551144124141412441414515")).toBe("555114412414")
+    expect(limitarTelefone("(51) abc 9999")).toBe("(51)  9999")
+  })
+})
+
+describe("faixa etária (questionário da MDCA, pergunta 4)", () => {
+  const hoje = new Date(2026, 10, 24) // 24/11/2026, horário local
+
+  it("calcula a idade completa, contando o aniversário", () => {
+    expect(idadeEm("2020-11-24", hoje)).toBe(6)
+    expect(idadeEm("2020-11-25", hoje)).toBe(5)
+    expect(idadeEm("", hoje)).toBeNull()
+  })
+
+  it("aceita de 6 a 17 anos e recusa fora disso", () => {
+    expect(problemaFaixaEtaria("2020-11-24", hoje)).toBeNull()
+    expect(problemaFaixaEtaria("2008-11-25", hoje)).toBeNull()
+    expect(problemaFaixaEtaria("2020-11-25", hoje)).toMatch(/de 6 a 17 anos.*tem 5 anos/)
+    expect(problemaFaixaEtaria("2008-11-24", hoje)).toMatch(/tem 18 anos/)
+  })
+
+  it("recusa data no futuro", () => {
+    expect(problemaFaixaEtaria("2027-01-01", hoje)).toBe(
+      "A data de nascimento não pode ser no futuro.",
+    )
+  })
+})
+
+
+describe("confereFaixaEtaria", () => {
+  it("confere no cadastro novo e quando a data muda na edição", () => {
+    expect(confereFaixaEtaria("2015-03-10", undefined)).toBe(true)
+    expect(confereFaixaEtaria("2015-03-10", "2014-03-10")).toBe(true)
+    expect(confereFaixaEtaria("2015-03-10", "")).toBe(true)
+  })
+
+  it("não confere se a data não mudou (quem fez 18 segue editável) ou está vazia", () => {
+    expect(confereFaixaEtaria("2005-03-10", "2005-03-10")).toBe(false)
+    expect(confereFaixaEtaria("", "2005-03-10")).toBe(false)
+    expect(confereFaixaEtaria("", undefined)).toBe(false)
   })
 })

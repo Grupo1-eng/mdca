@@ -25,6 +25,9 @@ export interface EncaminhamentoApi {
   destino?: string | null
   profissionalId?: number | null
   profissional?: { id: number; nome: string } | null
+  // Ligado a uma evolução sigilosa que o usuário não pode ver: o backend
+  // devolve sem a descrição e sem as observações dos acompanhamentos.
+  conteudoOculto?: boolean
 }
 
 export interface EvolucaoApi {
@@ -38,12 +41,15 @@ export interface EvolucaoApi {
   dataInicio: string
   dataFim: string | null
   situacao: string
-  // Só na listagem por educando.
-  profissional?: { id: number; nome: string }
+  // Quem registrou; o perfil decide quem vê uma evolução sigilosa.
+  profissional?: { id: number; nome: string; perfil?: string }
   // Colunas da migration da Sprint 3; ausentes até ela ser aplicada.
   intervencaoUsuario?: string | null
   intervencaoFamilia?: string | null
   sigiloso?: boolean
+  // Sigilosa de outro serviço: o backend devolve sem titulo, descricao e
+  // intervenções (só o serviço de quem registrou e a coordenação veem).
+  conteudoOculto?: boolean
 }
 
 // O profissional vem do token no backend (RN03): não é enviado.
@@ -108,3 +114,33 @@ export function criarAcompanhamento(
     body: JSON.stringify(dados),
   })
 }
+
+// Painel dos técnicos (GET /api/encaminhamentos/em-aberto): não efetivados,
+// mais antigos primeiro. Sem descrição nem acompanhamentos.
+export interface EncaminhamentoEmAbertoApi {
+  id: number
+  destino: string | null
+  dataEncaminhamento: string
+  situacaoAtual: string
+  educando: { id: number; nome: string }
+}
+
+export function listarEncaminhamentosEmAberto(): Promise<EncaminhamentoEmAbertoApi[]> {
+  return request<EncaminhamentoEmAbertoApi[]>("/api/encaminhamentos/em-aberto")
+}
+
+// Painel dos técnicos (GET /api/evolucoes/recentes): últimos atendimentos da
+// organização, sem nenhum texto.
+export interface AtendimentoRecenteApi {
+  id: number
+  tipo: string | null
+  dataInicio: string
+  sigiloso: boolean
+  educando: { id: number; nome: string }
+  profissional: { id: number; nome: string }
+}
+
+export function listarAtendimentosRecentes(): Promise<AtendimentoRecenteApi[]> {
+  return request<AtendimentoRecenteApi[]>("/api/evolucoes/recentes")
+}
+

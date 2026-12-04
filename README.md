@@ -2,6 +2,8 @@
 
 Sistema de gestão do MDCA, desenvolvido pelos grupos financeiro e gestão em um repositório compartilhado, com backend único em NestJS, banco PostgreSQL (Neon) e frontend React. Veja `docs/README.md` para a documentação detalhada e `AGENTS.md` para orientação a agentes de código.
 
+> **Primeira vez aqui?** Siga o [Manual de entrega](docs/entrega/README.md): pré-requisitos, instalação, configuração, criação do primeiro usuário, tutorial de teste do sistema e material didático para aulas de programação.
+
 ## Comandos
 
 ### Frontend (`frontend/SistemaFinanceiro/`) — disponível

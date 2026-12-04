@@ -42,8 +42,15 @@ export class EvolucoesController {
   ) {
     return this.service.listarPorEducando(
       educandoId,
-      usuario.organizacaoId,
+      usuario,
     );
+  }
+
+  // Painel dos técnicos: últimos atendimentos da organização, sem o texto.
+  // Antes de ':id', para "recentes" não ser lido como número.
+  @Get('recentes')
+  recentes(@UsuarioAtual() usuario: UsuarioAutenticado) {
+    return this.service.listarRecentes(usuario.organizacaoId);
   }
 
   @Get(':id')
@@ -53,7 +60,7 @@ export class EvolucoesController {
   ) {
     return this.service.buscarPorId(
       id,
-      usuario.organizacaoId,
+      usuario,
     );
   }
 
@@ -79,7 +86,7 @@ export class EvolucoesController {
     return this.service.atualizar(
       id,
       dados,
-      usuario.organizacaoId,
+      usuario,
     );
   }
 }

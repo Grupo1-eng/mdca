@@ -35,8 +35,15 @@ describe("rotas migradas da Gestão", () => {
   it("mantém o Dashboard em /gestao", () => {
     const html = renderizarRota("/gestao")
     expect(html).toContain("Visão geral")
-    // Sem números de exemplo: o que ainda não tem rota aparece como próxima etapa.
-    expect(html).toContain("Disponível na próxima etapa")
+    // Painel de indicadores com filtros e exportação (US05), sem números
+    // de exemplo enquanto a API não responde.
+    expect(html).toContain("Painel de indicadores")
+    expect(html).toContain("Exportar CSV")
+    expect(html).toContain("Exportar PDF")
+    expect(html).toContain("Calculando indicadores")
+    expect(html).not.toContain("Disponível na próxima etapa")
+    // Coordenação também vê os encaminhamentos em aberto.
+    expect(html).toContain("Encaminhamentos em aberto")
     expect(html).toContain('href="/gestao/agenda"')
     expect(html).toContain('href="/gestao/educandos"')
     expect(html).toContain('href="/gestao/agenda"')
@@ -62,7 +69,12 @@ describe("rotas migradas da Gestão", () => {
     const html = renderizarRota("/gestao/educandos/novo")
     expect(html).toContain("Dados pessoais")
     expect(html).toContain("Responsáveis familiares")
-    expect(html).toContain("Ingresso e encaminhamento")
+    expect(html).toContain("Ingresso, vulnerabilidades e encaminhamento")
+    // Questionário da MDCA, pergunta 19: situações constatadas no mesmo campo.
+    expect(html).toContain("Outras situações de vulnerabilidade constatadas")
+    expect(html).toContain("Uso de substâncias psicoativas na família")
+    expect(html).toContain("Questões de saúde mental")
+    expect(html).toContain("Neurodivergência (TEA, TDAH e outras)")
     expect(html).toContain('href="/gestao/educandos"')
   })
 

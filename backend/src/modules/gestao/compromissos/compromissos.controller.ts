@@ -19,6 +19,8 @@ import { UpdateCompromissoDto } from './dto/update-compromisso.dto';
 
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { PerfisGuard } from '../../auth/guards/perfis.guard';
+import { Perfis } from '../../auth/decorators/perfis.decorator';
+import { PERFIS_AGENDA } from '../perfis-gestao';
 
 import {
   UsuarioAtual,
@@ -27,6 +29,7 @@ import {
 
 @Controller('api/compromissos')
 @UseGuards(JwtAuthGuard, PerfisGuard)
+@Perfis(...PERFIS_AGENDA)
 export class CompromissosController {
   constructor(
     private readonly service: CompromissosService,

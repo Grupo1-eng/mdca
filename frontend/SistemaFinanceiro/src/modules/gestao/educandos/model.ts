@@ -20,6 +20,16 @@ export const MOTIVOS_INGRESSO = [
   "Dificuldade de aprendizagem",
 ] as const
 
+// Outras situações de vulnerabilidade constatadas (questionário da MDCA,
+// pergunta 19). Gravadas no mesmo campo dos motivos de ingresso
+// (`motivos_ingresso`, lista de textos), sem migration. Ficam na ficha
+// cadastral, que só coordenação e técnicos veem.
+export const VULNERABILIDADES_CONSTATADAS = [
+  "Uso de substâncias psicoativas na família",
+  "Questões de saúde mental",
+  "Neurodivergência (TEA, TDAH e outras)",
+] as const
+
 export const ORIGENS_ENCAMINHAMENTO = [
   "Ação Rua",
   "CREAS Leste",
@@ -83,8 +93,10 @@ export function permissoesEducandos(
         verEvolucao: true,
         verSaude: true,
       }
+    // Administrativo: igual ao educador (lista e frequência, sem ficha). A
+    // MDCA deixou o administrativo para a 2ª etapa (questionário, pergunta 34),
+    // e GET /api/educandos não traz o cadastro para esse perfil.
     case "administrativo":
-      return { ...semAcesso, verCadastro: true }
     default:
       return semAcesso
   }
@@ -152,6 +164,26 @@ export function formatarCpf(valor: string): string {
   if (d.length <= 6) return `${d.slice(0, 3)}.${d.slice(3)}`
   if (d.length <= 9) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`
   return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`
+}
+
+// Telefone: campo livre, mas com no máximo 12 números (DDD de 2 ou 3
+// dígitos, como 51 ou 051, + celular de 9). Aceita também parênteses,
+// espaço e hífen; o resto do que for digitado é descartado.
+export const MAX_DIGITOS_TELEFONE = 12
+
+export function limitarTelefone(valor: string): string {
+  let digitos = 0
+  let resultado = ""
+  for (const c of valor) {
+    if (/\d/.test(c)) {
+      if (digitos >= MAX_DIGITOS_TELEFONE) continue
+      digitos++
+      resultado += c
+    } else if ("() -".includes(c)) {
+      resultado += c
+    }
+  }
+  return resultado.slice(0, 20)
 }
 
 // CPF vazio é permitido; preenchido, precisa ter os 11 dígitos.
@@ -263,3 +295,43 @@ export function nomePerfil(perfil: Perfil): string {
   }
   return nomes[perfil]
 }
+
+// Público atendido pela MDCA: 6 a 17 anos (questionário, pergunta 4). Vale
+// no cadastro novo e na edição quando a data de nascimento muda; quem já é
+// educando e fez 18 anos segue editável se a data não for alterada.
+// O backend confere a mesma regra no POST e no PUT /api/educandos.
+export const IDADE_MINIMA = 6
+export const IDADE_MAXIMA = 17
+
+// Idade completa em `hoje` para uma data "AAAA-MM-DD"; null se inválida.
+export function idadeEm(nascimento: string, hoje: Date = new Date()): number | null {
+  const [ano, mes, dia] = nascimento.split("-").map(Number)
+  if (!ano || !mes || !dia) return null
+  let idade = hoje.getFullYear() - ano
+  const mesHoje = hoje.getMonth() + 1
+  if (mesHoje < mes || (mesHoje === mes && hoje.getDate() < dia)) idade -= 1
+  return idade
+}
+
+// Confere a faixa no cadastro novo (sem data original) ou quando a data mudou.
+export function confereFaixaEtaria(
+  nascimento: string,
+  nascimentoOriginal: string | undefined,
+): boolean {
+  if (!nascimento) return false
+  return nascimentoOriginal === undefined || nascimento !== nascimentoOriginal
+}
+
+export function problemaFaixaEtaria(
+  nascimento: string,
+  hoje: Date = new Date(),
+): string | null {
+  const idade = idadeEm(nascimento, hoje)
+  if (idade === null) return null
+  if (idade < 0) return "A data de nascimento não pode ser no futuro."
+  if (idade < IDADE_MINIMA || idade > IDADE_MAXIMA) {
+    return `A MDCA atende crianças e adolescentes de ${IDADE_MINIMA} a ${IDADE_MAXIMA} anos. Pela data de nascimento, o educando tem ${idade} ano${idade === 1 ? "" : "s"}.`
+  }
+  return null
+}
+
