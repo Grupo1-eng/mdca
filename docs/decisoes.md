@@ -119,3 +119,11 @@ Registro de decisões permanentes do projeto, com data, contexto, decisão e con
 
 **Consequência:** técnicos, educador e perfis do Financeiro recebem 403 na agenda e não veem o menu. Para mudar quem usa a agenda, alterar as duas listas.
 
+
+## 2026-12-01 — Imagens importadas pelo frontend ficam fora do Git LFS
+
+**Contexto:** o `frontend/SistemaFinanceiro/.gitattributes` (gerado pelo Figma Make) manda todo `.png`/`.jpg` para o Git LFS. Quem clona sem `git-lfs` instalado recebe só um ponteiro de texto no lugar da imagem: foi assim que a logo do MDCA (`coisaaa.png`) aparecia quebrada no login e nos cabeçalhos.
+
+**Decisão:** toda imagem que o código importa (`src/imports/...`) recebe uma exceção no fim do `.gitattributes` (`<caminho> -filter -diff -merge`) e é versionada como binário comum. A logo oficial é `src/imports/logo-mdca.png`.
+
+**Consequência:** ao adicionar uma imagem nova ao app, incluir a linha de exceção; conferir com `git check-attr filter <arquivo>` (deve dar `unset`).

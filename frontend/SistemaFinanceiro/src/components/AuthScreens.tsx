@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import mdcaLogo from '@/imports/coisaaa.png';
+import mdcaLogo from '@/imports/logo-mdca.png';
 import { useAuth } from "@/context/AuthContext";
 
 function BussolaLogo({ size = 28, light = false }: { size?: number; light?: boolean }) {
@@ -16,51 +16,24 @@ function BussolaLogo({ size = 28, light = false }: { size?: number; light?: bool
 }
 
 // ─── Auth screens ─────────────────────────────────────────────────────────────
-function AuthBrand() {
-  return (
-    <div className="hidden lg:flex flex-col justify-between bg-[#0f1e3d] text-white p-12 relative overflow-hidden">
-      {/* decorative rings */}
-      <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full border border-white/5" />
-      <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full border border-white/8" />
-      <div className="absolute top-1/3 right-0 w-48 h-48 rounded-full border border-[#0e7e6e]/20" />
-
-      <div className="relative z-10">
-        <div className="flex items-center gap-3 mb-14">
-          <BussolaLogo size={32} light />
-          <div>
-            <span className="font-serif text-xl leading-none tracking-tight block">Financeiro MDCA</span>
-            <span className="text-[10px] text-[#0e7e6e] font-mono uppercase tracking-[0.2em] block mt-0.5">Sistema</span>
-          </div>
-        </div>
-
-        <h2 className="font-serif text-4xl leading-[1.15] mb-5">
-          Sistema Financeiro<br />
-          <em>MDCA</em>
-        </h2>
-        <p className="text-white/60 text-sm leading-relaxed max-w-xs">
-          Controle projetos, convênios e fluxo de caixa da sua ONG com clareza e segurança — do lançamento à prestação de contas.
-        </p>
-      </div>
-
-      <div className="relative z-10 space-y-4">
-        {[
-          { icon: "◆", text: "Controle de projetos e fontes de recursos" },
-          { icon: "◆", text: "Fluxo de caixa e conciliação bancária" },
-          { icon: "◆", text: "Relatórios para prestação de contas" },
-        ].map((item) => (
-          <div key={item.text} className="flex items-start gap-3">
-            <span className="text-[#0e7e6e] text-[8px] mt-1">{item.icon}</span>
-            <span className="text-white/70 text-xs">{item.text}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 type Sistema = "financeiro" | "gestao";
 
-const sistemasConfig: Record<Sistema, { label: string; sublabel: string; desc: string; accent: string; accentDim: string; ring: string }> = {
+type SistemaConfig = {
+  label: string;
+  sublabel: string;
+  desc: string;
+  accent: string;
+  accentDim: string;
+  ring: string;
+  // painel lateral (só aparece em telas largas) e cabeçalho do celular
+  marca: string;
+  painelFundo: string;
+  painelDestaque: string;
+  painelTexto: string;
+  painelItens: string[];
+};
+
+const sistemasConfig: Record<Sistema, SistemaConfig> = {
   financeiro: {
     label: "Sistema Financeiro MDCA",
     sublabel: "FINANCEIRO",
@@ -68,6 +41,15 @@ const sistemasConfig: Record<Sistema, { label: string; sublabel: string; desc: s
     accent: "#0e7e6e",
     accentDim: "#0e7e6e1a",
     ring: "focus:ring-[#0e7e6e]/30 focus:border-[#0e7e6e]",
+    marca: "Financeiro MDCA",
+    painelFundo: "#0f1e3d",
+    painelDestaque: "#0e7e6e",
+    painelTexto: "Controle projetos, convênios e fluxo de caixa da sua ONG com clareza e segurança — do lançamento à prestação de contas.",
+    painelItens: [
+      "Controle de projetos e fontes de recursos",
+      "Fluxo de caixa e conciliação bancária",
+      "Relatórios para prestação de contas",
+    ],
   },
   gestao: {
     label: "Sistema Gestão MDCA",
@@ -76,8 +58,66 @@ const sistemasConfig: Record<Sistema, { label: string; sublabel: string; desc: s
     accent: "#1a3a6b",
     accentDim: "#1a3a6b1a",
     ring: "focus:ring-[#1a3a6b]/30 focus:border-[#1a3a6b]",
+    marca: "Gestão MDCA",
+    painelFundo: "#1a3a6b",
+    painelDestaque: "#8fb4e6",
+    painelTexto: "Acompanhe educandos, projetos e atividades da sua ONG em um só lugar — do cadastro ao monitoramento de impacto.",
+    painelItens: [
+      "Cadastro e acompanhamento de educandos",
+      "Projetos, atividades e lista de presença",
+      "Painel de indicadores e metas",
+    ],
   },
 };
+
+function AuthBrand({ sistema }: { sistema: Sistema }) {
+  const cfg = sistemasConfig[sistema];
+  return (
+    <div
+      data-painel-login={sistema}
+      className="hidden lg:flex flex-col justify-between text-white p-12 relative overflow-hidden transition-colors duration-300"
+      style={{ background: cfg.painelFundo }}
+    >
+      {/* decorative rings */}
+      <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full border border-white/5" />
+      <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full border border-white/8" />
+      <div
+        className="absolute top-1/3 right-0 w-48 h-48 rounded-full border"
+        style={{ borderColor: `${cfg.painelDestaque}33` }}
+      />
+
+      <div className="relative z-10">
+        <div className="flex items-center gap-3 mb-14">
+          <BussolaLogo size={32} light />
+          <div>
+            <span className="font-serif text-xl leading-none tracking-tight block">{cfg.marca}</span>
+            <span
+              className="text-[10px] font-mono uppercase tracking-[0.2em] block mt-0.5"
+              style={{ color: cfg.painelDestaque }}
+            >
+              Sistema
+            </span>
+          </div>
+        </div>
+
+        <h2 className="font-serif text-4xl leading-[1.15] mb-5">
+          {cfg.label.replace(/ MDCA$/, "")}<br />
+          <em>MDCA</em>
+        </h2>
+        <p className="text-white/60 text-sm leading-relaxed max-w-xs">{cfg.painelTexto}</p>
+      </div>
+
+      <div className="relative z-10 space-y-4">
+        {cfg.painelItens.map((texto) => (
+          <div key={texto} className="flex items-start gap-3">
+            <span className="text-[8px] mt-1" style={{ color: cfg.painelDestaque }}>◆</span>
+            <span className="text-white/70 text-xs">{texto}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function SistemaSelector({ value, onChange }: { value: Sistema; onChange: (s: Sistema) => void }) {
   return (
@@ -152,14 +192,14 @@ export function LoginScreen({
 
   return (
     <div className="min-h-screen grid lg:grid-cols-[480px_1fr] bg-white">
-      <AuthBrand />
+      <AuthBrand sistema={sistema} />
       <div className="flex items-center justify-center px-8 py-12 bg-[#f4f6f9]">
         <div className="w-full max-w-sm">
           {/* mobile logo */}
           <div className="flex lg:hidden items-center gap-2 mb-10">
             <BussolaLogo size={24} />
-            <span className="font-serif text-xl text-[#0f1e3d]">Financeiro MDCA</span>
-            <span className="text-[10px] text-[#0e7e6e] font-mono uppercase tracking-widest">Sistema</span>
+            <span className="font-serif text-xl text-[#0f1e3d]">{cfg.marca}</span>
+            <span className="text-[10px] font-mono uppercase tracking-widest" style={{ color: cfg.accent }}>Sistema</span>
           </div>
 
           <h1 className="font-serif text-3xl text-[#0f1e3d] mb-1">Entrar</h1>

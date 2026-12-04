@@ -23,7 +23,31 @@ Uma entrada por mudança relevante, **a mais recente no topo**, no formato:
 
 ---
 
-## 2026-11-19 — Relatórios em PDF: execução orçamentária, fluxo de caixa e extrato (RF60)
+## 2026-12-01 — Painel lateral do login acompanha o sistema escolhido
+
+**Tipo:** correção · **Grupo:** ambos · **PR:** #50 (branch `feature/financeiro-logo-mdca`)
+
+**O que mudou:** ao trocar entre Financeiro e Gestão no login, o painel lateral muda cor (azul-marinho `#0f1e3d` com destaque verde no Financeiro; azul `#1a3a6b` com destaque azul-claro na Gestão), marca, título, texto e lista de itens; o cabeçalho do celular também troca a marca. Tudo vem de `sistemasConfig` em `AuthScreens.tsx`. Teste em `AuthScreens.test.tsx`.
+
+**Por quê:** o painel era fixo no Financeiro: com a Gestão selecionada, a tela continuava dizendo "Sistema Financeiro MDCA".
+
+**Pendências:** nenhuma.
+
+---
+
+## 2026-12-01 — Logo do MDCA volta a aparecer no login e nos cabeçalhos
+
+**Tipo:** correção · **Grupo:** ambos · **PR:** #50 (branch `feature/financeiro-logo-mdca`)
+
+**O que mudou:** a logo passa a ser `frontend/SistemaFinanceiro/src/imports/logo-mdca.png` (o círculo central da logo original, sem o anel branco, para ficar legível em 24–32px), usada no login (`AuthScreens.tsx`), na barra do Financeiro (`NavBar.tsx`) e no cabeçalho da Gestão (`GestaoModule.tsx`). O antigo `coisaaa.png` foi removido. O `.gitattributes` do frontend ganhou uma exceção para a logo não passar pelo LFS.
+
+**Por quê:** `coisaaa.png` estava no repositório como ponteiro do Git LFS (texto), não como imagem; sem `git-lfs` instalado, as três telas mostravam a imagem quebrada. Decisão em [`decisoes.md`](decisoes.md).
+
+**Pendências:** nenhuma.
+
+---
+
+## 2026-12-01 — Agenda restrita e situação do educando protegida
 
 **Tipo:** evolução · **Grupo:** financeiro · **PR:** #N (branch `feature/financeiro-relatorios-pdf`)
 

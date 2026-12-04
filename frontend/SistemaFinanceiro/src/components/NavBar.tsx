@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import mdcaLogo from '@/imports/coisaaa.png';
+import mdcaLogo from '@/imports/logo-mdca.png';
 import { useAuth } from "@/context/AuthContext";
 import { podeVerAuditoria } from "@/lib/auditoria";
 import { formatData } from "@/lib/format";
